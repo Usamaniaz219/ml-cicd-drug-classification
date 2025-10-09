@@ -11,7 +11,7 @@ from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
 import skops.io as sio
 
 
-drug_df = pd.read_csv(r".\Data\\drug200.csv")
+drug_df = pd.read_csv("./Data/drug200.csv")
 drug_df = drug_df.sample(frac=1)
 
 X = drug_df.drop("Drug", axis=1).values
