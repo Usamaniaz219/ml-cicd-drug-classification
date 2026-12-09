@@ -1,2 +1,1 @@
-
-Accuracy = 0.88, F1 Score = 0.77.
+Accuracy = 0.97, F1 Score = 0.95
