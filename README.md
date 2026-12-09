@@ -5,7 +5,7 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.7-orange)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-green)](LICENSE)
 
-A small end-to-end MLOps pipeline: every push to `main` retrains a scikit-learn model in GitHub Actions, posts its metrics and confusion matrix on the commit, saves the new model to a branch, and (optionally) deploys a Gradio app to Hugging Face Spaces.
+A small end-to-end MLOps pipeline: every push to `main` retrains a scikit-learn model in GitHub Actions, posts its metrics and confusion matrix as a comment on the commit, saves the new model to a branch, and (optionally) deploys a Gradio app to Hugging Face Spaces.
 
 The model predicts which of five drugs suits a patient from age, sex, blood pressure, cholesterol and sodium-to-potassium ratio ([Drug200 dataset](Data/drug200.csv), 200 rows).
 
@@ -15,8 +15,8 @@ The model predicts which of five drugs suits a patient from age, sex, blood pres
 flowchart LR
     A[Push to main] --> B[make install]
     B --> C[make train]
-    C --> D[make eval<br/>CML comment with metrics]
-    D --> E[make update-branch<br/>model + results to `update`]
+    C --> D[make update-branch<br/>model + results to `update`]
+    D --> E[make eval<br/>metrics comment on the commit]
     E --> F{HF_SPACE set?}
     F -- yes --> G[make deploy<br/>Hugging Face Space]
 ```
@@ -24,8 +24,8 @@ flowchart LR
 | Step | What it does |
 |---|---|
 | `make train` | Trains a `Pipeline` (ordinal encoding, median imputation and scaling, random forest) on a stratified 70/30 split; writes `Model/drug_pipeline.skops`, `Results/metrics.txt` and `Results/model_results.png` |
-| `make eval` | Builds a Markdown report and posts it on the commit or pull request with [CML](https://cml.dev/) |
 | `make update-branch` | Force-pushes the new model and results to the `update` branch, so `main` keeps only code |
+| `make eval` | Builds a Markdown report; the workflow posts it on the commit (or pull request) with the GitHub CLI and adds it to the run summary |
 | `make deploy` | Uploads the app, model and metrics to a Hugging Face Space |
 
 The model is saved with [skops](https://skops.readthedocs.io/) instead of pickle, and the app loads it with an explicit list of trusted types.

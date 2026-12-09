@@ -7,12 +7,11 @@ install:
 train:
 	python train.py
 
-# Posts the metrics and confusion matrix as a comment on the commit (needs REPO_TOKEN).
+# Builds report.md from the metrics. If IMAGE_URL is set, the confusion matrix is embedded.
 eval:
 	echo "## Model metrics" > report.md
 	cat Results/metrics.txt >> report.md
-	printf "\n## Confusion matrix\n\n![Confusion matrix](./Results/model_results.png)\n" >> report.md
-	cml comment create report.md
+	if [ -n "$(IMAGE_URL)" ]; then printf "\n## Confusion matrix\n\n![Confusion matrix]($(IMAGE_URL))\n" >> report.md; fi
 
 # Commits the new model and results to the `update` branch.
 update-branch:

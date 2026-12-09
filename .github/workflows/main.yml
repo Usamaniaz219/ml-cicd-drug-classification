@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write       # push the trained model to the `update` branch
+  contents: write       # push the model to the `update` branch, comment on commits
   pull-requests: write  # post the metrics report on pull requests
 
 jobs:
@@ -22,22 +22,29 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - uses: iterative/setup-cml@v2
-
       - name: Install dependencies
         run: make install
 
       - name: Train
         run: make train
 
-      - name: Report metrics
-        env:
-          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: make eval
-
       - name: Publish model and results to the update branch
         if: github.event_name != 'pull_request'
-        run: make update-branch
+        run: |
+          make update-branch
+          echo "IMAGE_URL=https://github.com/${{ github.repository }}/blob/$(git rev-parse HEAD)/Results/model_results.png?raw=true" >> "$GITHUB_ENV"
+
+      - name: Report metrics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          make eval
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file report.md
+          else
+            gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -F body=@report.md > /dev/null
+          fi
 
   deploy:
     needs: train
