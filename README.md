@@ -12,7 +12,7 @@ The model predicts which of five drugs suits a patient from age, sex, blood pres
 ## Pipeline
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Push to main] --> B[make install]
     B --> C[make train]
     C --> D[make update-branch<br/>model + results to `update`]
